@@ -45,6 +45,19 @@ jobs:
           git diff --check
           sh -n testing/functional/tpm/t4102-tpm-chain.sh
           sh .github/scripts/check-docs.sh
+      - name: Run the complete patched t4102 target test on a fresh VM
+        working-directory: upstream
+        env:
+          TEST_VM_ROOTFS_URL: https://cloud-images.ubuntu.com/releases/server/26.04/release-20261108/ubuntu-26.04-server-cloudimg-amd64.img
+          TEST_VM_ROOTFS_SHA256: 7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9
+        run: |
+          . build/vm-toolchain.env
+          export BPF_VMLINUX_BTF="$PWD/artifacts/bpf-next-kernel-debs/vmlinux.btf"
+          sudo prlimit --pid "$$" --memlock=unlimited:unlimited
+          make -C testing vm-test-tpm VM_NAME=eventlog-suite TEST_FILTER='^t4102-' LOCAL_STACK=0
+          log=build/test-vm/logs/eventlog-suite-tpm/guest.log
+          grep -F 'status counts the saved eventlog and lists its records on request' "$log"
+          grep -E '^(ok [0-9]+ - |1\.\.[0-9]+)' "$log" >"$RUNNER_TEMP/eventlog-review/t4102.tap"
       - name: Retain the VM observations
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

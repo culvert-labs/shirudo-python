@@ -33,7 +33,7 @@ capture() {
         guest "cat $guestdir/$file" >"$dir/$file"
     done
     jq -e '.is_target and .tpm.bound_in == "initrd"' "$dir/default.json" >/dev/null
-    guest "cd $guestdir && python3 /workspace/shirudo/testing/functional/tpm/t4102-tpm-chain.py eventlog.jsonl default.json explicit.json $tail"
+    guest "cd $guestdir && python3 /mnt/shirudo-src/testing/functional/tpm/t4102-tpm-chain.py eventlog.jsonl default.json explicit.json $tail"
 }
 
 trap 'make -C testing vm-stop VM_NAME="$VM_NAME" >/dev/null || true' EXIT
