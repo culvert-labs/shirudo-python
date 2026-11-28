@@ -15,6 +15,8 @@ Keys are case-sensitive. Reject duplicate decoded keys anywhere, isolated surrog
 
 ## Running the acceptance suite
 
+The [native Rust onboarding kit](rust-kit/README.md) provides a copyable Cargo integration-test helper and a results template.
+
 1. Check out `culvert-labs/shirudo-python` at `68a8b41a53810c66e4bfbb38b43b4401e8a83256`. Read `tests/fixtures/summary-v1.json` as data. Verify SHA-256 `0f34d9dfbddcbe7d341fb2a6e447f6819d7209d0a4cb267c0701f5b9ef3a4de1`, profile `shirudo-status-summary-v1`, and producer revision `dbdb125edbdf2cc83344669cd50f8c07d723668a`.
 2. In a native integration test, iterate every case. Read a `file` as exact bytes relative to the fixture directory and verify its `sha256`. Encode a `text` value as UTF-8 after decoding the manifest once. Decode `hex` as bytes. Pass that input directly to the Rust reader without normalizing it.
 3. Compare all seven fields of each success to `want` using exact JSON types and values. For failure, map the crate's own typed errors to the three profile outcomes and compare to `error`. A panic, ignored case or partial result fails the run. Print the case name for a mismatch. Both existing suites are executable references. [Python](../tests/test_conformance.py) · [Go](https://github.com/culvert-labs/shirudo-go/blob/f776921c61112a5b3416e324dbe4cef3875eac48/status/conformance_test.go)

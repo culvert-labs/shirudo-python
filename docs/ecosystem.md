@@ -46,6 +46,8 @@ For release and compatibility work, follow the [upstream tracker runbook](upstre
 
 ## Candidate for upstream
 
+The [personal review packet](upstream-hostname/README.md) contains the unsigned minimal diff, the two original-report observations and the submission commands.
+
 The bug-report redaction table lists `system.hostname` and the journal. The JSON writer also emits top-level `host` with inventory disabled. The target-boot capture contains only the top-level hostname; the inventory capture contains both. A one-line change can help operators review both locations before sending a report. Suggested replacement for the **Where** cell is “`status.json` (`host` and, when present, `system.hostname`) and the journal”. Upstream requires a human reviewer to sign off and submit agent-assisted patches. This candidate is ready for that review. [Guide](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/Documentation/operate/troubleshoot/bug-report.rst#L171-L179) · [Writer](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/builtin-status.c#L1818-L1825) · [Contribution rules](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/Documentation/contribute/code/contributing.rst#L169-L172)
 
 The upatch-table and similarity tests proposed in issue #255 already have a contributor and an open PR. Coordinate there if the author asks for help. [Existing upstream contribution #313](https://github.com/shirudo-dev/shirudo/pull/313)
