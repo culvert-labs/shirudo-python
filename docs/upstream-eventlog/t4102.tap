@@ -1,0 +1,16 @@
+ok 1 - eventlog replay reproduces the live register value
+ok 2 - status counts the saved eventlog and lists its records on request
+ok 3 - initialization reuses the kernel writer and register without another event
+ok 4 - a real signed load extends the register by exactly its measured event
+ok 5 - a real signed unload extends the register and remains replayable
+ok 6 - the installed binary emits evidence that verifies against the live register
+ok 7 - prediction reconstructs the certified name from the real writer and binding
+ok 8 - prediction requires the public key and rejects invalid encodings
+ok 9 - a fabricated positive event cannot establish an expected register state
+ok 10 - the certified name binds the writer public key and its exact encoding
+ok 11 - a challenge requires the correct pinned endorsement and attestation keys
+ok 12 - the production target activates an ECC endorsement-key challenge
+ok 13 - wrong credentials, corrupted blobs and foreign challenges are rejected
+ok 14 - an RSA endorsement key activates the challenge through the production target
+ok 15 - a non-endorsement public key cannot establish endorsement trust
+1..15
