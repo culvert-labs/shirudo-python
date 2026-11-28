@@ -2,14 +2,14 @@
 
 Run the release check from a Git checkout of the exact commit under review.
 The package version lives in `pyproject.toml`. A candidate Git tag has the
-form `v<project.version>`. The command below uses the current development
+form `v<project.version>`. The command below uses the first candidate
 version as an example. Release tooling requires Python 3.12 or newer.
 
 ```sh
 python -m venv .venv/release
 . .venv/release/bin/activate
 python -m pip install --require-hashes --only-binary=:all: -r tools/release-requirements.txt
-python tools/release-check.py --tag v0.1.0.dev1 --out dist/rehearsal
+python tools/release-check.py --tag v0.1.0rc1 --out dist/rehearsal
 ```
 
 On Windows, run `.venv\release\Scripts\python.exe` for the two commands

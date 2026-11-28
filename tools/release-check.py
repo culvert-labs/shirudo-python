@@ -87,7 +87,7 @@ def checksums(folder: Path) -> dict[str, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", help="expected tag, e.g. v0.1.0.dev1")
+    parser.add_argument("--tag", help="expected tag, e.g. v0.1.0rc1")
     parser.add_argument("--out", type=Path, help="new directory for the verified files")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
