@@ -52,5 +52,9 @@ jobs:
           grep -Fx '1..12' "$RUNNER_TEMP/after.tap"
           test "$(grep -c '^ok ' "$RUNNER_TEMP/after.tap")" = 12
           git diff --check
-          shellcheck -s sh .github/scripts/main-status.sh testing/ci-checks/t0011-main-status.sh
+          shellcheck -x -s sh .github/scripts/main-status.sh testing/ci-checks/t0011-main-status.sh
           sh .github/scripts/check-docs.sh
+          sh .github/scripts/check-spdx.sh
+      - name: Run the host CI script tests
+        working-directory: upstream
+        run: make -C testing ci-checks
