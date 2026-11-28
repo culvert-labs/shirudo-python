@@ -49,3 +49,6 @@ when you need to establish the state of a remote host.
 - [Initial design decision](docs/decisions/0001-offline-status-summary.md) records the compatibility baseline and scope.
 - [Contributing](CONTRIBUTING.md) explains how to run the offline tests and propose changes.
 - [BSD 2-Clause license](LICENSE) covers this project.
+- [Ecosystem roadmap](docs/ecosystem.md) connects operator requirements, upstream contributions and the work planned across the SDKs.
+- [Rust onboarding contract](docs/rust-onboarding.md) explains how an independent implementation can demonstrate compatibility.
+- [Support summary example](examples/support_summary.py) reads a saved report on stdin and prints alerts, loaded names and counter totals. See the [operator walkthrough](docs/ecosystem.md#using-the-support-summary).
