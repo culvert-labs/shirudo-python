@@ -46,3 +46,18 @@ guest 'shirudo-runtime upatch load /workspace/shirudo/sdk-basic.upatch'
 capture target-loaded 'shirudo-runtime status --json --include-eventlog'
 guest 'shirudo-runtime upatch unload /workspace/shirudo/sdk-basic.unload.upatch'
 capture target-unloaded 'shirudo-runtime status --json --include-eventlog'
+
+# The upstream XDP fixture returns XDP_PASS. A portless bridge in this guest
+# is a virtual device without native XDP. It carries no addresses or traffic.
+xdp_fixture=/mnt/shirudo-bundle/fixtures/shirudo-test-xdp-virtual
+guest "shirudo-runtime upatch load $xdp_fixture.upatch"
+guest 'ip link add name sdkbridge type bridge'
+capture target-xdp-degraded 'shirudo-runtime status --json'
+jq -e '.status == "degraded" and .lsm_attached and .tpm.chain_matches_eventlog
+       and any(.conditions[]; .type == "XdpCovered" and .status == "WARN"
+               and (.detail | contains("sdkbridge")))' "$output/target-xdp-degraded.json" >/dev/null
+guest 'ip link delete sdkbridge type bridge'
+capture target-xdp-recovered 'shirudo-runtime status --json'
+jq -e '.status == "ok" and any(.conditions[]; .type == "XdpCovered" and .status == "OK")' \
+    "$output/target-xdp-recovered.json" >/dev/null
+guest "shirudo-runtime upatch unload $xdp_fixture.unload.upatch"
