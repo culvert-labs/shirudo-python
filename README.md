@@ -1,13 +1,13 @@
 # shirudo-python
 
-[![CI](https://github.com/KidCarmi/shirudo-python/actions/workflows/ci.yml/badge.svg)](https://github.com/KidCarmi/shirudo-python/actions/workflows/ci.yml)
+[![CI](https://github.com/culvert-labs/shirudo-python/actions/workflows/ci.yml/badge.svg)](https://github.com/culvert-labs/shirudo-python/actions/workflows/ci.yml)
 
 Read a saved `shirudo status --json` report in Python. Use `parse_status()`
 for the host and verdict, or `parse_status_report()` to inspect the diagnostic
 conditions, measurement state, keyrings, counters and loaded upatches that
 explain the verdict. Both run offline with the Python standard library.
 
-This is an independent, unofficial community extension of [Shirudo](https://github.com/shirudo-dev/shirudo).
+This is an independent, unofficial community extension of [Shirudo](https://github.com/shirudo-dev/shirudo), hosted in the `culvert-labs` GitHub organization.
 Development takes place in public here. The small API and documented upstream
 format make individual changes easy for upstream maintainers to evaluate for adoption.
 
@@ -16,7 +16,7 @@ format make individual changes easy for upstream maintainers to evaluate for ado
 From a checkout, install with Python 3.10 or newer in your virtual environment.
 
 ```sh
-git clone https://github.com/KidCarmi/shirudo-python.git
+git clone https://github.com/culvert-labs/shirudo-python.git
 cd shirudo-python
 python -m pip install .
 ```

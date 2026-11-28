@@ -14,8 +14,8 @@ authors = [{name = "shirudo-python contributors"}]
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/KidCarmi/shirudo-python"
-Issues = "https://github.com/KidCarmi/shirudo-python/issues"
+Repository = "https://github.com/culvert-labs/shirudo-python"
+Issues = "https://github.com/culvert-labs/shirudo-python/issues"
 
 [tool.setuptools]
 packages = ["shirudo_python"]
