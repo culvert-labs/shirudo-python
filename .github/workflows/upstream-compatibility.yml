@@ -1,0 +1,71 @@
+name: Upstream status compatibility
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full upstream commit SHA (leave empty for Shirudo main)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: culvert-labs/shirudo-go
+          ref: f776921c61112a5b3416e324dbe4cef3875eac48
+          path: .go-reference
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
+        with:
+          go-version-file: .go-reference/go.mod
+          cache: false
+      - name: Replay pinned genuine reports and shared conformance vectors
+        run: python -m unittest -v tests.test_upstream_reports tests.test_conformance
+      - name: Replay canonical vectors and all six original reports in Go
+        env:
+          SHIRUDO_CONFORMANCE_DIR: ${{ github.workspace }}/tests/fixtures
+        run: |
+          cp tests/fixtures/summary-v1.json .go-reference/testdata/conformance/summary-v1.json
+          go -C .go-reference test -count=1 ./status -run '^TestSharedConformance$'
+      - name: Check current upstream status sources and documented example
+        id: probe
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          printf 'Python SDK `%s`, Go SDK `%s`\n\n' "$GITHUB_SHA" "$(git -C .go-reference rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          python -m tools.check_upstream_status --candidate "$CANDIDATE" \
+            --go-case "$RUNNER_TEMP/candidate-case.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          if grep -q '^Review requested\.' "$GITHUB_STEP_SUMMARY"; then
+            echo "::warning::Watched upstream status files changed. Review the run summary."
+          fi
+      - name: Compare both Go entry points with the Python bounded summary
+        if: ${{ !cancelled() && steps.probe.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          if [[ ! -f "$RUNNER_TEMP/candidate-case.json" ]]; then
+            echo "Candidate example unavailable for Go replay." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          cp "$RUNNER_TEMP/candidate-case.json" .go-reference/testdata/conformance/summary-v1.json
+          go -C .go-reference test -count=1 ./status -run '^TestSharedConformance$' 2>&1 | sed 's/^/Go: /'
+          echo "Go Parse and Decode matched Python's bounded-summary outcome on the candidate example." >> "$GITHUB_STEP_SUMMARY"

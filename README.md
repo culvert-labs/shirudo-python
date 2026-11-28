@@ -51,4 +51,6 @@ when you need to establish the state of a remote host.
 - [BSD 2-Clause license](LICENSE) covers this project.
 - [Ecosystem roadmap](docs/ecosystem.md) connects operator requirements, upstream contributions and the work planned across the SDKs.
 - [Rust onboarding contract](docs/rust-onboarding.md) explains how an independent implementation can demonstrate compatibility.
+- [Upstream changes](docs/upstream-compatibility.md) explains the weekly check and how to triage a changed producer.
+- [Release rehearsal](docs/release.md) covers reproducible wheels and source distributions, registry ownership and the handoff to a future crate maintainer.
 - [Support summary example](examples/support_summary.py) reads a saved report on stdin and prints alerts, loaded names and counter totals. See the [operator walkthrough](docs/ecosystem.md#using-the-support-summary).

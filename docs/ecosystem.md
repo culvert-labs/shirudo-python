@@ -23,7 +23,7 @@ The upstream compatibility proposal was open with zero replies at review. GitHub
 
 ### Using the support summary
 
-On a workstation with the Python SDK installed, run this from the SDK checkout. The original incident report stays on the workstation. Review producer-controlled strings before sharing the output. This is a field selection example, not a redaction utility.
+On a workstation with the Python SDK installed, run this from the SDK checkout. The original incident report stays on the workstation. The example selects fields and preserves their text verbatim. Review producer-controlled strings before sharing the output.
 
 ```sh
 python examples/support_summary.py < tests/fixtures/upstream/target-loaded.json
@@ -41,6 +41,8 @@ The loaded VM report gives `ok`, one loaded name (`basic`), a tamper total of 24
 | Enable independent Rust maintainership | A volunteer owns the crate and selects its API and dependency policy. | A public native CI run checks all cases at the same pin; the maintainer documents support and rehearses a crate release. [Onboarding](rust-onboarding.md) |
 | Contribute upstream | Offer small changes that solve an upstream operator problem and follow the project's contribution process. | Link the upstream decision or merged commit. Keep proposed, submitted and accepted changes distinct. |
 | Expand diagnostic coverage | Start with a documented consumer gap or a producer change. Seek a shareable capture of an uncovered state with a willing operator. | Record consent, minimized data, exact revision, reproducible read-only check and an independent replay before claiming coverage. |
+
+For release and compatibility work, follow the [upstream tracker runbook](upstream-compatibility.md), [Python distribution rehearsal](release.md), and [Go module rehearsal](https://github.com/culvert-labs/shirudo-go/blob/main/docs/release.md).
 
 ## Candidate for upstream
 
