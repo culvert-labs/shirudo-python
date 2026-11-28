@@ -1,0 +1,11 @@
+docs: list both hostname fields in saved status reports
+
+The bug-report guide asks operators to remove identifying information.
+Its hostname row points to system.hostname, which is present only when
+system inventory is included. The status writer also emits host in the
+top-level object. A report can therefore identify the host even when
+the system block is absent.
+
+List both JSON fields alongside the journal in the redaction table.
+
+Fixes: 3600516fb223 ("cli: streamline the human output and complete the JSON forms")

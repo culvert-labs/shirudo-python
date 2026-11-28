@@ -1,0 +1,10 @@
+testing: check status eventlog records on a running target
+
+The host test feeds prepared records into status. It does not check
+what the target reports from the log written during ordinary boot,
+load and unload.
+
+Compare default and opt-in status with the saved log in the TPM
+lifecycle test. Check the count and byte size in both modes, the
+ordered projection in the opt-in report, and the fixture identity
+in the load and unload records.

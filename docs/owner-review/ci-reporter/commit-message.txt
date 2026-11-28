@@ -1,0 +1,13 @@
+ci: stop reporting a run when reading its issue history fails
+
+When the main status reporter checks whether a run is already on an
+open issue, grep supplies the exit status of each read pipeline. If
+GitHub fails to return the issue or its comments, the reporter can
+post the same run again and exit successfully.
+
+Check the status of each read before using its result. Filter for the
+run URL in gh so the shell keeps only matches. Exercise both failed
+reads and their retries, including a run recorded in a comment on an
+issue whose body has been cleared.
+
+Fixes: bc1dd9492746 ("ci: open an issue when a workflow fails on main")

@@ -1,38 +1,66 @@
-# Owner review session for two upstream changes
+# Owner review for three Shirudo contributions
 
-The owner can approve, revise, or defer each contribution independently. Both were checked against upstream main at `dbdb125edbdf2cc83344669cd50f8c07d723668a` on November 28, 2026. Each unsigned patch applied to its own pristine clone, passed `git diff --check`, and touched only the files listed below. The public patch downloads matched these SHA-256 digests. [Upstream revision](https://github.com/shirudo-dev/shirudo/tree/dbdb125edbdf2cc83344669cd50f8c07d723668a)
+The three changes are ready for personal review against upstream main at `dbdb125edbdf2cc83344669cd50f8c07d723668a`. Each packet has its exact unsigned patch, proposed commit message, draft PR body, evidence, and branch. The local worktrees already contain the staged diffs. [Upstream revision](https://github.com/shirudo-dev/shirudo/tree/dbdb125edbdf2cc83344669cd50f8c07d723668a)
 
-| Personal review | Upstream diff | SHA-256 of the unsigned patch |
+| Review packet | Prepared branch | Change |
 | --- | --- | --- |
-| [Hostname redaction packet](https://github.com/culvert-labs/shirudo-python/tree/6a60dcdb1e05e00ad474a12abe3842cb1575cd7a/docs/upstream-hostname) | One table cell in `Documentation/operate/troubleshoot/bug-report.rst` | `631c780e6c75c46f7e3b289051b6eb67db8d251d72cc69a30a7ad1c5ce3b78b7` |
-| [CI reporter retry packet](https://github.com/culvert-labs/shirudo-python/tree/b96e03d5f49f24fd76b5c14d91aa5ee8356220a7/docs/upstream-main-status) | `.github/scripts/main-status.sh`, `testing/ci-checks/t0011-main-status.sh`, and its inventory in `Documentation/contribute/testing/test-coverage.rst` | `75f899b6649580d54207cddec95e47b8a5d61ed2da5e3f092c155c914c0e182b` |
+| [Hostname redaction](owner-review/hostname/README.md) | `docs/report-hostname-redaction` | One cell in the bug-report guide lists the top-level `host` and the optional inventory hostname. |
+| [CI reporter retries](owner-review/ci-reporter/README.md) | `ci/main-status-read-failure` | A failed GitHub read aborts duplicate detection before a comment can be posted. |
+| [Target eventlog regression](owner-review/eventlog/README.md) | `testing/target-status-eventlog` | The existing TPM suite compares the saved log with ordinary and opt-in status across a signed load and unload. |
 
-Start in Bash on a Linux host with Git, Docker, make, jq, dash, ShellCheck and curl. These commands prepare the packet with the original hostname evidence and a clean upstream checkout. Work through the hostname packet there. Return to `"$session"` before running the CI packet, which creates its own checkout and verifies its patch digest.
+## Open the prepared review
+
+In the current workspace, use the three worktrees under `shirudo-owner-ready`. From another computer, obtain the packet branch and run the preparation command once. It verifies each SHA-256, checks upstream's current tip, and creates three staged worktrees from one clone. Use a new output directory. [Preparation script](owner-review/prepare.py)
 
 ```sh
-session=$(mktemp -d)
-git clone https://github.com/culvert-labs/shirudo-python.git "$session/packets"
-git -C "$session/packets" switch --detach 6a60dcdb1e05e00ad474a12abe3842cb1575cd7a
-export PACKET="$session/packets/docs/upstream-hostname"
-printf '%s  %s\n' 631c780e6c75c46f7e3b289051b6eb67db8d251d72cc69a30a7ad1c5ce3b78b7 "$PACKET/hostname.patch" | sha256sum -c -
-git clone https://github.com/shirudo-dev/shirudo.git "$session/hostname-review"
-cd "$session/hostname-review"
+git clone --single-branch --branch engineering/owner-review-three https://github.com/culvert-labs/shirudo-python.git shirudo-review-packets
+python3 shirudo-review-packets/docs/owner-review/prepare.py shirudo-owner-ready
 ```
 
-### Hostname redaction
+From the directory containing both checkouts, run the following in Bash. For the existing local setup set `PACKETS` to the absolute path ending in `shirudo-owner-review-session/docs/owner-review`. Git can show the staged diffs on Windows. Use Linux for upstream's shell, documentation, and VM checks.
 
-Read the existing table row and the proposed replacement alongside two unmodified reports. The default target report has `host: "sdk-status"` and no `system` object. The inventory report has the same value in both `host` and `system.hostname`. The row should direct someone sharing a bug report to both locations and the journal. This changes the redaction instructions; the producer emits the same JSON. The community Linux job applied the patch, ran the upstream documentation checker, built the HTML, and inspected the rendered row. [Producer](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/builtin-status.c#L1818-L1825) · [Default report](https://github.com/culvert-labs/shirudo-python/blob/6a60dcdb1e05e00ad474a12abe3842cb1575cd7a/tests/fixtures/upstream/target-boot.json) · [Inventory report](https://github.com/culvert-labs/shirudo-python/blob/6a60dcdb1e05e00ad474a12abe3842cb1575cd7a/tests/fixtures/upstream/target-inventory.json) · [Linux verification](https://github.com/culvert-labs/shirudo-python/actions/runs/46115906304/job/140889569560)
+```sh
+PACKETS="$PWD/shirudo-review-packets/docs/owner-review"
+READY="$PWD/shirudo-owner-ready"
+git -C "$READY/hostname" diff --cached
+git -C "$READY/ci-reporter" diff --cached
+git -C "$READY/eventlog" diff --cached
+```
 
-**Owner decision.** Can you identify where the name remains after inventory is omitted and explain precisely what information the operator should redact? For a personal rehearsal, use the hostname packet's clean-checkout commands with branch `docs/report-hostname-redaction`, run the docs checks and inspect the rendered row. Record your decision and the checks you personally ran. [Diff, proposed message and exact commands](https://github.com/culvert-labs/shirudo-python/blob/6a60dcdb1e05e00ad474a12abe3842cb1575cd7a/docs/upstream-hostname/README.md)
+## Review, certify and submit each change
 
-### Main-branch CI reporter retries
+1. Open the corresponding packet above. Read the staged diff and evidence, answer its review question, and record the checks you personally ran. The published verification runs are community checks.
+2. Read the DCO and confirm you understand every line, have the right to contribute it under upstream's license, and can answer maintainer review personally. Use a human GitHub account, your full name and a reachable email. Set the Git identity locally in the review clone if needed. Read or edit the proposed commit message and PR body. [Upstream contribution rules](https://github.com/shirudo-dev/shirudo/blob/main/CONTRIBUTING.md) · [Upstream DCO and identity rules](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/Documentation/contribute/code/contributing.rst#L91-L172)
+3. Select one packet in the commands below and run through the base and identity checks. Check current upstream PRs for overlap. If main advanced, review the intervening changes and reapply the packet in a clean worktree based on the new tip, then rerun the relevant checks before certifying. The upstream PR list showed no competing correction during preparation. [Open upstream PRs](https://github.com/shirudo-dev/shirudo/pulls)
 
-Follow a failure run whose URL already appears in its issue or comments. When the API cannot read that history, the original shell pipelines can make a failed read look like an absent URL, allowing another comment and a successful job exit. The change checks each read before interpreting its result. A successfully read, cleared issue body still permits a comment lookup. The GitHub API double records attempted writes and exercises a retry after each read is restored. [Reporter diff](https://github.com/culvert-labs/shirudo-python/blob/b96e03d5f49f24fd76b5c14d91aa5ee8356220a7/docs/upstream-main-status/main-status-retry.patch)
+```sh
+candidate=hostname       # ci-reporter or eventlog for the other two
+cd "$READY/$candidate"
+packet="$PACKETS/$candidate"
+branch=$(git branch --show-current)
+git fetch origin main
+test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+git diff --cached --check
+git diff --cached --stat
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+```
 
-**Owner decision.** Can you trace the return status from the failed body or comment read to the prevented POST, then explain why a subsequent successful search can still post a genuinely new run? Rehearse in a second clean checkout on `ci/main-status-read-failure`. Expect nine baseline passes, exactly two failures when only the new tests are applied, and twelve passes with the complete patch. Independent Codex review identified the cleared-body case and rechecked the correction. The wider host CI run passed 105 TAP cases; two prerequisite-dependent suites skipped. Pagination was reviewed against the CLI contract. The regression uses a local GitHub API double. [Reproduction, proposed message and exact commands](https://github.com/culvert-labs/shirudo-python/blob/b96e03d5f49f24fd76b5c14d91aa5ee8356220a7/docs/upstream-main-status/submission.md) · [Linux verification](https://github.com/culvert-labs/shirudo-python/actions/runs/46124121037/job/140914791715)
+4. Continue only if the base check passed, the staged diff is the one you reviewed, and both identities match your full name and reachable email. Once you personally approve the change and can certify the DCO, run the sign-off and upstream checks below. A personal fork of `shirudo-dev/shirudo` and GitHub CLI authenticated to your contributor account are needed for the push. Confirm the authenticated login and complete the applicable upstream pre-submit checks for the change. [Upstream pre-submit checks](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/.agents/skills/pre-submit/SKILL.md)
 
-### Personal certification and submission
+```sh
+git commit -s -F "$packet/commit-message.txt"
+git log -1 --format=full
+sh .github/scripts/check-dco.sh FETCH_HEAD..HEAD
+sh .github/scripts/check-style.sh FETCH_HEAD..HEAD
+owner=$(gh api user --jq .login)
+gh repo view "$owner/shirudo" --json parent --jq .parent.nameWithOwner
+```
 
-The two packet branches have separate diffs, checks, and proposed commit messages. Immediately before submitting either, fetch upstream main and check for an equivalent fix or active PR. If main advanced, review the intervening change and recheck the patch and tests on that revision. At the session check, searches for hostname and bug-report redaction, main-status, and reporter retries found no matching correction. PR #359 carried the initial reporter. [Related CI PR](https://github.com/shirudo-dev/shirudo/pull/359) · [Current upstream PRs](https://github.com/shirudo-dev/shirudo/pulls)
+5. Verify that the fork's parent is `shirudo-dev/shirudo`. Edit `pr-body.md` to include any checks you performed or assumptions a maintainer should review. Push the single reviewed branch and open the PR from your personal fork. Repeat the review and certification for any other change you choose to submit. Reply to reviewers from your contributor account.
 
-For each change you choose to submit, edit its message in your own words, confirm your full-name Git identity and reachable email, and decide whether you can personally certify the DCO. Use that packet's human-only `git commit -s`, DCO/style checks, fork push and PR steps from its own branch. Include the verification you performed and distinguish it from the linked community job. Open one PR per approved change and answer upstream reviewers personally. The user-facing patches and evidence for this session are public in the community repository; upstream submission awaits those decisions. [Upstream contribution rules](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/CONTRIBUTING.md) · [DCO and author identity](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/Documentation/contribute/code/contributing.rst#L91-L172)
+```sh
+git push "https://github.com/$owner/shirudo.git" "HEAD:refs/heads/$branch"
+gh pr create --repo shirudo-dev/shirudo --base main --head "$owner:$branch" \
+  --title "$(git log -1 --format=%s)" --body-file "$packet/pr-body.md"
+```

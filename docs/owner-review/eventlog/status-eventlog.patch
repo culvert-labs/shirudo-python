@@ -1,0 +1,123 @@
+diff --git a/Documentation/contribute/testing/test-coverage.rst b/Documentation/contribute/testing/test-coverage.rst
+index f2439e5..c6c8df6 100644
+--- a/Documentation/contribute/testing/test-coverage.rst
++++ b/Documentation/contribute/testing/test-coverage.rst
+@@ -431,7 +431,10 @@ signed config image.
+        ``EINVAL`` and no ``BpffsMount`` count
+    * - ``t4102-tpm-chain``
+      - Replay, measured load and unload, evidence from the VM's TPM,
+-       challenges with ECC and RSA endorsement keys
++       challenges with ECC and RSA endorsement keys. Default and requested
++       status JSON give the saved log's size and entry count before a load,
++       after it and after the unload. Only the requested report lists the
++       projected records, in file order.
+    * - ``t4103-nv-writer``
+      - The ``tpm_command`` guard: root without authority cannot extend
+        the register, through inherited and nonblocking descriptors
+@@ -1483,8 +1486,7 @@ Commands and procedures
+ - ``upatch load`` or ``upatch unload`` refusing ``tampered`` for a
+   stale ``--expect-chain``. Only ``attest verify`` is tested with that
+   option.
+-- ``status --show-full``, and ``--include-eventlog`` on a target:
+-  ``t4007`` reads a log on the host.
++- The eventlog section of ``status --show-full`` on a target.
+ - ``upatch rewrite-rodata`` in ``shirudo-build``, which
+   ``kernel-obs`` uses to rewrite its watch lists.
+ - The ``kernel-cve`` packages, and :src:`tools/put-shields`, which
+diff --git a/testing/functional/tpm/t4102-tpm-chain.py b/testing/functional/tpm/t4102-tpm-chain.py
+new file mode 100644
+index 0000000..eca8174
+--- /dev/null
++++ b/testing/functional/tpm/t4102-tpm-chain.py
+@@ -0,0 +1,45 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: BSD-2-Clause
++# Copyright (c) 2026 Authors of shirudo
++
++import json
++from pathlib import Path
++import sys
++
++
++def main():
++    path, default_path, requested_path, *tail = sys.argv[1:]
++    data = Path(path).read_bytes()
++    assert data.endswith(b"\n"), "expected a complete eventlog"
++    records = [json.loads(line) for line in data.split(b"\n")[:-1]]
++    assert any(r["type"] == "init" for r in records), "missing init record"
++
++    default, requested = (json.loads(Path(p).read_bytes())["tpm"]["eventlog"]
++                          for p in (default_path, requested_path))
++    for mode, log in (("default", default), ("requested", requested)):
++        assert log["present"] is True, mode
++        assert log["entries"] == len(records), (mode, log["entries"], len(records))
++        assert log["bytes"] == len(data), (mode, log["bytes"], len(data))
++    assert "events" not in default, "default status listed eventlog records"
++
++    events = requested["events"]
++    assert len(events) == len(records), (len(events), len(records))
++    for n, (event, record) in enumerate(zip(events, records), 1):
++        for key in ("ts", "type", "digest"):
++            assert event[key] == record[key], (n, key, event[key], record[key])
++        if record["type"] == "init":
++            assert event["set_digest"] == record["set_digest"], (n, "set_digest")
++        if "upatch" in record:
++            for key in ("name", "payload_sha256"):
++                assert event["upatch"][key] == record["upatch"][key], (n, key)
++
++    if tail:
++        kind, name, payload = tail
++        last = records[-1]
++        assert last["type"] == kind, (last["type"], kind)
++        assert last["upatch"]["name"] == name, (last["upatch"]["name"], name)
++        assert last["upatch"]["payload_sha256"] == payload, (kind, "payload_sha256")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/testing/functional/tpm/t4102-tpm-chain.sh b/testing/functional/tpm/t4102-tpm-chain.sh
+index 27cf79e..5e01043 100644
+--- a/testing/functional/tpm/t4102-tpm-chain.sh
++++ b/testing/functional/tpm/t4102-tpm-chain.sh
+@@ -58,10 +58,21 @@ PY
+ 
+ PAYLOAD=$("$SHIRUDO_BIN" upatch info "$LOAD" --json | report_field payload_sha256) || exit 1
+ 
++check_status_eventlog() {
++	"$SHIRUDO_BIN" status --json >"$W/default.json" &&
++	"$SHIRUDO_BIN" status --json --include-eventlog >"$W/events.json" &&
++	python3 functional/tpm/t4102-tpm-chain.py /var/lib/shirudo/eventlog \
++		"$W/default.json" "$W/events.json" "$@"
++}
++
+ test_expect_success 'eventlog replay reproduces the live register value' '
+ 	[ "$(tpm_chain chain_matches_eventlog)" = "True" ]
+ '
+ 
++test_expect_success 'status counts the saved eventlog and lists its records on request' '
++	check_status_eventlog
++'
++
+ test_expect_success 'initialization reuses the kernel writer and register without another event' '
+ 	before=$(tpm_chain chain) &&
+ 	lines=$(wc -l </var/lib/shirudo/eventlog) &&
+@@ -76,7 +87,8 @@ test_expect_success 'a real signed load extends the register by exactly its meas
+ 	"$SHIRUDO_BIN" upatch load "$LOAD" --no-precheck &&
+ 	[ -e "$PIN" ] &&
+ 	[ "$(tpm_chain chain)" = "$expected" ] &&
+-	[ "$(tpm_chain chain_matches_eventlog)" = "True" ]
++	[ "$(tpm_chain chain_matches_eventlog)" = "True" ] &&
++	check_status_eventlog upatch_load "$NAME" "$PAYLOAD"
+ '
+ 
+ test_expect_success 'a real signed unload extends the register and remains replayable' '
+@@ -85,7 +97,8 @@ test_expect_success 'a real signed unload extends the register and remains repla
+ 	"$SHIRUDO_BIN" upatch unload "$UNLOAD" --no-precheck &&
+ 	[ ! -e "$PIN" ] &&
+ 	[ "$(tpm_chain chain)" = "$expected" ] &&
+-	[ "$(tpm_chain chain_matches_eventlog)" = "True" ]
++	[ "$(tpm_chain chain_matches_eventlog)" = "True" ] &&
++	check_status_eventlog upatch_unload "$NAME" "$PAYLOAD"
+ '
+ 
+ test_expect_success 'the installed binary emits evidence that verifies against the live register' '
