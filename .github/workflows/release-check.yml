@@ -24,7 +24,8 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.12.16'
-      - run: python -m pip install --require-hashes --only-binary=:all: -r tools/release-requirements.txt
+      - run: |
+          python -m pip install --require-hashes --only-binary=:all: -r tools/release-requirements.txt
       - name: Build, compare and test distributions
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.candidate_tag }}
