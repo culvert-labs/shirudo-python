@@ -1,0 +1,56 @@
+name: Upstream main-status retry verification
+
+on:
+  push:
+    branches: [engineering/main-status-retry]
+    paths:
+      - .github/workflows/phase4-main-status.yml
+      - docs/upstream-main-status/main-status-retry.patch
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: shirudo-dev/shirudo
+          ref: dbdb125edbdf2cc83344669cd50f8c07d723668a
+          path: upstream
+          persist-credentials: false
+      - name: Run the upstream suite before applying changes
+        working-directory: upstream
+        run: |
+          jq --version
+          dash testing/ci-checks/t0011-main-status.sh | tee "$RUNNER_TEMP/original.tap"
+          grep -Fx '1..9' "$RUNNER_TEMP/original.tap"
+      - name: Reproduce both read failures with the original reporter
+        working-directory: upstream
+        run: |
+          patch=../docs/upstream-main-status/main-status-retry.patch
+          git apply --check "$patch"
+          git apply --include=testing/ci-checks/t0011-main-status.sh "$patch"
+          status=0
+          dash testing/ci-checks/t0011-main-status.sh >"$RUNNER_TEMP/before.tap" || status=$?
+          cat "$RUNNER_TEMP/before.tap"
+          test "$status" = 1
+          test "$(grep -c '^not ok ' "$RUNNER_TEMP/before.tap")" = 2
+          grep -E '^not ok [0-9]+ - reading the issue must succeed' "$RUNNER_TEMP/before.tap"
+          grep -E '^not ok [0-9]+ - reading the comments must succeed' "$RUNNER_TEMP/before.tap"
+      - name: Run the corrected reporter through the upstream runner
+        working-directory: upstream
+        shell: bash
+        run: |
+          git apply --exclude=testing/ci-checks/t0011-main-status.sh ../docs/upstream-main-status/main-status-retry.patch
+          dash testing/run-tests.sh -t '^t0011-' ci-checks | tee "$RUNNER_TEMP/after.tap"
+          grep -Fx '1..12' "$RUNNER_TEMP/after.tap"
+          test "$(grep -c '^ok ' "$RUNNER_TEMP/after.tap")" = 12
+          git diff --check
+          shellcheck -s sh .github/scripts/main-status.sh testing/ci-checks/t0011-main-status.sh
+          sh .github/scripts/check-docs.sh
