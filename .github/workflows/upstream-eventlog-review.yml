@@ -55,7 +55,7 @@ jobs:
           export BPF_VMLINUX_BTF="$PWD/artifacts/bpf-next-kernel-debs/vmlinux.btf"
           sudo prlimit --pid "$$" --memlock=unlimited:unlimited
           make -C testing vm-test-tpm VM_NAME=eventlog-suite TEST_FILTER='^t4102-' LOCAL_STACK=0
-          log=build/test-vm/logs/eventlog-suite-tpm/guest.log
+          log=build/test-vm/vms/eventlog-suite-tpm/result/guest.log
           grep -F 'status counts the saved eventlog and lists its records on request' "$log"
           grep -E '^(ok [0-9]+ - |1\.\.[0-9]+)' "$log" >"$RUNNER_TEMP/eventlog-review/t4102.tap"
       - name: Retain the VM observations
