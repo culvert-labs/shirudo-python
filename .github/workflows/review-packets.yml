@@ -1,0 +1,59 @@
+name: Verify maintainer handoffs
+on:
+  push:
+    branches: [review/phase3-handoffs]
+permissions:
+  contents: read
+jobs:
+  upstream-docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: shirudo-dev/shirudo
+          ref: dbdb125edbdf2cc83344669cd50f8c07d723668a
+          path: producer
+          fetch-depth: 0
+          persist-credentials: false
+      - working-directory: producer
+        run: |
+          git apply --check ../docs/upstream-hostname/hostname.patch
+          git apply ../docs/upstream-hostname/hostname.patch
+          git diff --check
+          .github/scripts/check-docs.sh
+          make -C Documentation html CONTAINER=docker
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('Documentation/output/html/operate/troubleshoot/bug-report.html').read_text()
+          for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>', html, flags=re.S):
+              text = ' '.join(re.sub('<[^>]+>', '', row).split())
+              if 'Host name' in text and 'system.hostname' in text:
+                  assert 'status.json (host and, when present, system.hostname) and the journal' in text, text
+                  print(text)
+                  break
+          else:
+              raise AssertionError('hostname table row missing')
+          PY
+  native-rust-test-helper:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Test native helper against the Python reader and a deliberately incorrect adapter
+        env:
+          SHIRUDO_CONFORMANCE_DIR: ${{ github.workspace }}/tests/fixtures
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          rustc --version
+          cp docs/rust-kit/summary_v1.rs validation/tests/support/
+          cd validation
+          cargo generate-lockfile
+          cargo fetch --locked
+          cargo test --locked --offline -- --nocapture
