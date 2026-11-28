@@ -26,8 +26,10 @@ The limits apply to unknown fields too. Inputs with multiple independent
 faults can fail on the first fault detected by either implementation.
 
 The Python repository maintains the language-neutral vectors and six
-unaltered producer captures. The Go repository vendors them at a recorded
-Python commit so both suites can run offline. To update compatibility,
-change the vectors with their expected outcomes here, then update the pinned
-copy and run both suites. [Vectors](../tests/fixtures/summary-v1.json) ·
+unaltered producer captures. The Go repository vendors the manifest,
+one full report and five seven-field projections for offline tests. Its
+CI also reads all six original reports from a pinned Python checkout and
+checks their hashes. To update compatibility, change the vectors with their
+expected outcomes here, then update the Go copies and run both suites.
+[Vectors](../tests/fixtures/summary-v1.json) ·
 [Producer evidence](evidence.md)

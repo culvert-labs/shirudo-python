@@ -50,6 +50,12 @@ three. In all three states Shirudo returned `chain_matches_eventlog: true`.
 The regression tests compare those reported values and event identities.
 Cryptographic attestation remains the responsibility of upstream tools.
 
+A second clean runner rebuilt the producer from source and captured all six
+states again using the pinned replay instructions. Both Python interfaces
+read the new bytes, and the four capture regression tests passed against
+them on Windows. These linked runs were recorded before the Git project
+moved to the `culvert-labs` organization. [Independent replay](https://github.com/KidCarmi/shirudo-python/actions/runs/46112964966)
+
 ## Coverage limits
 
 The two observed verdicts were `ok` and `lsm-off`. This evidence covers one
