@@ -1,0 +1,51 @@
+name: Publish approved Python RC
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi-0.1.0rc1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Stage the approved files missing from PyPI
+        id: stage
+        run: |
+          python3 -I tools/pypi_rc1.py stage dist
+          if [ -n "$(ls -A dist)" ]; then echo "upload=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Upload the exact verified files
+        if: steps.stage.outputs.upload == 'true'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  consumer:
+    needs: publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Download and verify from production PyPI
+        run: python -I tools/pypi_rc1.py verify "$RUNNER_TEMP/downloads"
+      - name: Install from the public index and run the published tests
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv consumer
+          consumer/bin/python -I -m pip --isolated install --no-cache-dir --no-deps --only-binary=:all: \
+            --index-url https://pypi.org/simple --require-hashes -r downloads/requirements.txt
+          consumer/bin/python -I -c 'from importlib.metadata import version; print(version("shirudo-python")); assert version("shirudo-python") == "0.1.0rc1"'
+          consumer/bin/python -I -m unittest discover -s downloads/shirudo_python-0.1.0rc1/tests -v
