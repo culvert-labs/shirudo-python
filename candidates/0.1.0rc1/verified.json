@@ -1,0 +1,12 @@
+{
+  "repository": "shirudo-python",
+  "source": "947933236da8d8c799ea611fd2539d4a133359e6",
+  "workflow_url": "https://github.com/culvert-labs/shirudo-python/actions/runs/46115904630",
+  "artifact_id": 15252270152,
+  "archive_sha256": "sha256:ab0b29c1e0d98f8e1e7d4a076eeaad919acbbb89a302e99e32e62f4ab28ec60e",
+  "expires_at": "2027-02-26T06:17:24Z",
+  "files": [
+    "f381c8d7501733e3ef5847ed4c78fc3c247b7c88d5a73838f788d10f96a07732  shirudo_python-0.1.0rc1-py3-none-any.whl",
+    "4299b754e1aa8a5a903b5bedb8e8a416efdbd2ad68143aaf9ffa936912f1bc20  shirudo_python-0.1.0rc1.tar.gz"
+  ]
+}
