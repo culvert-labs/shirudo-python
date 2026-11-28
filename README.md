@@ -13,6 +13,8 @@ format make individual changes easy for upstream maintainers to evaluate for ado
 
 ## Try it
 
+For the first release candidate, see the [0.1.0rc1 notes and wheel installation](docs/releases/0.1.0rc1.md).
+
 From a checkout, install with Python 3.10 or newer in your virtual environment.
 
 ```sh

@@ -1,6 +1,8 @@
 include CONTRIBUTING.md
 recursive-include examples *.py
 recursive-include docs *.md
+include docs/rust-kit/summary_v1.rs
+include docs/upstream-hostname/hostname.patch docs/upstream-hostname/commit-message.txt
 recursive-include tests *.py *.json *.md
 include tools/capture-*.sh
 include .github/workflows/status-evidence.yml
