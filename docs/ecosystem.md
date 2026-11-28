@@ -8,7 +8,7 @@ Reviewed November 28, 2026. Culvert Labs maintains unofficial integrations. Shir
 | --- | --- | --- |
 | [Python at 92a584d](https://github.com/culvert-labs/shirudo-python/tree/92a584d1ce51a112878041fe043889f42bb271a3) | Original summary, bounded summary and immutable full diagnostic model. Installed-wheel CI on Linux, macOS and Windows. | Only the bounded summary is shared across languages. |
 | [Go at f776921](https://github.com/culvert-labs/shirudo-go/tree/f776921c61112a5b3416e324dbe4cef3875eac48) | Standard-library byte and stream readers, bounded inputs, shared error categories, race/fuzz tests and cross-platform CI. | Seven fields. Callers own collection and deadlines. |
-| [Shared evidence](evidence.md) | Two readers, 40 vectors including six raw outputs, with one producer pin and independently replayed VM capture. | Two observed verdicts, one x86-64 software TPM workflow. Other states and physical TPMs remain unverified. |
+| [Shared evidence](evidence.md) | The original 40 vectors include six raw outputs. A separate pair of XDP captures exercises both SDKs against the same producer pin. | Three observed verdicts (`ok`, `lsm-off`, `degraded`) from one x86-64 workflow. Physical TPMs and three other documented verdicts remain unverified. |
 
 The upstream compatibility proposal was open with zero replies at review. GitHub repository search for `shirudo language:Rust` and the crates.io search for `shirudo` yielded no matching Rust SDK. These searches cannot establish anyone's private plans. No external adoption of either SDK has been verified. [Upstream proposal #389](https://github.com/shirudo-dev/shirudo/issues/389) · [Rust onboarding](rust-onboarding.md)
 

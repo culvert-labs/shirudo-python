@@ -20,6 +20,8 @@ The capture workflow verified the package ZIP's SHA-256
 extracted the static `/usr/bin/shirudo` from the target Debian package and
 ran it on an ephemeral x86-64 Linux runner.
 
+The six reports below belong to the original shared conformance corpus.
+
 | Report | Observation | SHA-256 of raw JSON |
 | --- | --- | --- |
 | [uninitialized.json](../tests/fixtures/upstream/uninitialized.json) | Before initialization, both role flags were false. The producer reported `lsm-off`, seven conditions, unreachable TPM and null counters. | `ac3fa24c138b3e19ec829644742a1a6816162f9ca0673b9413be46d89a25ff6d` |
@@ -44,7 +46,7 @@ machine and boot IDs. Only the four status JSON files were exported.
 The VM archive (artifact `15250656377`) has SHA-256
 `9dc4bb5a1ae607f3d829463b3c3676b06f0e03310f7f6f78395db1bcb70dbe32`.
 
-Every guest report retained `status: ok`, `tamper_attempts.total: 24` and
+All four original guest reports retained `status: ok`, `tamper_attempts.total: 24` and
 `integrity_attempts.total: 0`. Event counts advanced from one to two to
 three. In all three states Shirudo returned `chain_matches_eventlog: true`.
 The regression tests compare those reported values and event identities.
@@ -56,15 +58,43 @@ read the new bytes, and the four capture regression tests passed against
 them on Windows. These linked runs were recorded before the Git project
 moved to the `culvert-labs` organization. [Independent replay](https://github.com/KidCarmi/shirudo-python/actions/runs/46112964966)
 
+## Supplemental XDP coverage
+
+A fresh boot of the same pinned guest loaded the upstream signed
+`shirudo-test-xdp-virtual` fixture. Its entire packet-handling program returns
+`XDP_PASS`. The capture added a portless Linux bridge named `sdkbridge`,
+left it down with no addresses, collected status, removed the bridge and
+collected status again. The guest retained its existing network connection
+and the XDP upatch throughout both observations. [Fixture source](https://github.com/shirudo-dev/shirudo/blob/dbdb125edbdf2cc83344669cd50f8c07d723668a/testing/fixtures/xdp-virtual.bpf.c) · [Capture recipe](https://github.com/culvert-labs/shirudo-python/blob/b36099bd1b8cae4c8b45421f4fd7ec09e77ef574/tools/capture-vm-status.sh)
+
+| Supplemental report | Producer observation | Bytes | SHA-256 of raw JSON |
+| --- | --- | ---: | --- |
+| [target-xdp-degraded.json](../tests/fixtures/upstream/target-xdp-degraded.json) | `degraded`. The `XdpCovered` warning names the bridge and reports that it lacks native XDP. | 5,557 | `2d1c79bafe9ddd23fe48b553a755958c8d50e3ab9e9126b5a2e2d60ef63f26c1` |
+| [target-xdp-recovered.json](../tests/fixtures/upstream/target-xdp-recovered.json) | `ok` with a null reason. All seven conditions are `OK` after removing the bridge. | 5,445 | `95f4edcadf81b81034c6db8858ff000b18d46b36a4ee6cfefa7bb940a85dd85d` |
+
+Both reports show the same loaded payload digest, a null missed-run count,
+four event-log entries and the same TPM chain. Both omit system inventory
+and event details. These two original stdout files were extracted from
+artifact `15251618869` (ZIP SHA-256
+`42c453f54a44c9369a3de95a70439ea13c1f2fefc816878390506cf1a1740928`).
+The run also replayed the original six states. [Capture job](https://github.com/culvert-labs/shirudo-python/actions/runs/46115817696/job/140889287257)
+
+The supplemental manifest pins the raw bytes and the seven expected summary
+fields for this pair. Installed-wheel CI checks the legacy summary, bounded
+summary and full report on Linux, macOS and Windows. The Linux job also
+runs the pinned Go conformance test on those same bytes using both
+`Parse` and `Decode`. The parser code is identical to Python
+`0917968ae9e5f0ca5e0a1da51c15635d720fb134`. [Supplemental manifest](../tests/fixtures/xdp-coverage-v1.json) · [Python reader](https://github.com/culvert-labs/shirudo-python/tree/0917968ae9e5f0ca5e0a1da51c15635d720fb134/shirudo_python) · [Go reader](https://github.com/culvert-labs/shirudo-go/tree/e73cb76054f35368df27fa024ebb6d9aa965d0d9/status)
+
 ## Coverage limits
 
-The two observed verdicts were `ok` and `lsm-off`. This evidence covers one
-Shirudo revision, an x86-64 software TPM guest, and the upstream no-op BPF
-upatch. The run did not produce `tampered`, `degraded`, `init-pending` or
-`reboot-pending`. It also leaves hardware TPMs, alternate architectures,
-Java and XDP upatches, pending configuration, and configured BPM tree
-transitions unverified. Tests using invented documents exercise parser
-behavior for inputs outside the capture set.
+The original corpus contains `ok` and `lsm-off`. The supplemental pair
+adds `degraded` for one XDP device-coverage warning. Together they cover
+one Shirudo revision, an x86-64 software TPM guest and two benign signed
+upatches. `tampered`, `init-pending` and `reboot-pending` remain uncaptured.
+Physical TPMs, alternate architectures, Java upatches, active XDP traffic,
+pending configuration and configured BPM tree transitions remain unverified.
+Tests using invented documents exercise parser behavior outside these cases.
 
 ## Reproduce a capture
 

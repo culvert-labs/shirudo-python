@@ -55,6 +55,26 @@ jobs:
           tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/source" --strip-components=1
           cd "$RUNNER_TEMP/source"
           python -I -m unittest discover -s tests -v
+      - name: Check out the Go reader for supplemental capture replay
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: culvert-labs/shirudo-go
+          ref: e73cb76054f35368df27fa024ebb6d9aa965d0d9
+          path: .go-evidence
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        with:
+          go-version-file: .go-evidence/go.mod
+          cache: false
+      - name: Replay the supplemental XDP reports with Go Parse and Decode
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        env:
+          SHIRUDO_CONFORMANCE_DIR: ${{ github.workspace }}/tests/fixtures
+        run: |
+          cp tests/fixtures/xdp-coverage-v1.json .go-evidence/testdata/conformance/summary-v1.json
+          go -C .go-evidence test -count=1 ./status -run '^TestSharedConformance$' -v
 
   release-rehearsal:
     uses: ./.github/workflows/release-check.yml

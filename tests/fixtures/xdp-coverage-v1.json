@@ -1,0 +1,34 @@
+{
+  "profile": "shirudo-status-summary-v1",
+  "upstream_commit": "dbdb125edbdf2cc83344669cd50f8c07d723668a",
+  "cases": [
+    {
+      "name": "target-xdp-degraded",
+      "file": "upstream/target-xdp-degraded.json",
+      "sha256": "2d1c79bafe9ddd23fe48b553a755958c8d50e3ab9e9126b5a2e2d60ef63f26c1",
+      "want": {
+        "schema": 1,
+        "version_id": "80af8e321df57f0de3983ddffbb1f66bc78737bfea201f4d93c7afef3b27725d",
+        "host": "sdk-status",
+        "status": "degraded",
+        "is_target": true,
+        "is_operator": false,
+        "reason": "a device an XDP upatch selects does not run it"
+      }
+    },
+    {
+      "name": "target-xdp-recovered",
+      "file": "upstream/target-xdp-recovered.json",
+      "sha256": "95f4edcadf81b81034c6db8858ff000b18d46b36a4ee6cfefa7bb940a85dd85d",
+      "want": {
+        "schema": 1,
+        "version_id": "80af8e321df57f0de3983ddffbb1f66bc78737bfea201f4d93c7afef3b27725d",
+        "host": "sdk-status",
+        "status": "ok",
+        "is_target": true,
+        "is_operator": false,
+        "reason": null
+      }
+    }
+  ]
+}
