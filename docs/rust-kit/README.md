@@ -32,6 +32,8 @@ cargo test --locked --offline --test conformance -- --nocapture
 
 The expected output includes `40 cases passed` and the manifest SHA-256. Six cases use original reports and 34 use constructed inputs. The first mismatch identifies its case name. Keep original captures in the canonical archive. CI can check out the corpus by SHA alongside the crate.
 
+The native helper compiled and ran on Linux. A test adapter backed by the existing Python reader passed all 40 cases. A deliberately incorrect adapter failed on the named operator case as expected. [Rehearsal and logs](https://github.com/culvert-labs/shirudo-python/actions/runs/46115906304/job/140889569449)
+
 ## Record for an independent implementation
 
 Copy the table into the crate's pull request after a real run.

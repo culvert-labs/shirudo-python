@@ -9,6 +9,8 @@
 
 The pinned upstream base is `dbdb125edbdf2cc83344669cd50f8c07d723668a`. From this SDK checkout, inspect the original files locally. The proposed PR needs only the documentation diff. [Capture provenance](../evidence.md)
 
+A clean Linux runner applied the patch, passed the upstream documentation checker, built the HTML with the upstream Docker target, and checked the text of the rendered hostname row. These checks ran in the community repository. [Verification log](https://github.com/culvert-labs/shirudo-python/actions/runs/46115906304/job/140889569560)
+
 ```sh
 sha256sum tests/fixtures/upstream/target-{boot,inventory}.json
 jq '{host,has_system:has("system"),inventory_hostname:.system.hostname}' \
