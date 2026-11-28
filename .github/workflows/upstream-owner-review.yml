@@ -1,0 +1,58 @@
+name: Unsigned upstream contribution checks
+
+on:
+  push:
+    branches: [engineering/owner-review-three]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - candidate: hostname
+            patch: hostname.patch
+          - candidate: ci-reporter
+            patch: main-status-retry.patch
+          - candidate: eventlog
+            patch: status-eventlog.patch
+    env:
+      CANDIDATE: ${{ matrix.candidate }}
+      PATCH: ${{ matrix.patch }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: shirudo-dev/shirudo
+          ref: dbdb125edbdf2cc83344669cd50f8c07d723668a
+          path: upstream
+          persist-credentials: false
+      - name: Check the staged unsigned diff
+        working-directory: upstream
+        run: |
+          git apply --index "../docs/owner-review/$CANDIDATE/$PATCH"
+          git diff --cached --check
+          sh .github/scripts/check-docs.sh
+          sh .github/scripts/check-spdx.sh
+          sh .github/scripts/check-style.sh --diff
+      - name: Run the focused CI reporter fixture
+        if: matrix.candidate == 'ci-reporter'
+        working-directory: upstream
+        run: |
+          dash testing/run-tests.sh -t '^t0011-' ci-checks | tee "$RUNNER_TEMP/reporter.tap"
+          grep -Fx '1..12' "$RUNNER_TEMP/reporter.tap"
+          test "$(grep -c '^ok ' "$RUNNER_TEMP/reporter.tap")" = 12
+      - name: Replay the retained target evidence
+        if: matrix.candidate == 'eventlog'
+        working-directory: upstream
+        run: |
+          data=$(mktemp -d)
+          unzip -q ../docs/owner-review/eventlog/observations.zip -d "$data"
+          bash ../docs/owner-review/eventlog/replay.sh "$data"
