@@ -1,15 +1,54 @@
 """Regression tests for the archived output of the upstream executable."""
 
+import hashlib
+import json
 import unittest
+from dataclasses import asdict
 from pathlib import Path
 
-from shirudo_python import MISSING, parse_status, parse_status_report
+from shirudo_python import MISSING, parse_status, parse_status_bounded, parse_status_report
 
 
 CAPTURES = Path(__file__).with_name("fixtures") / "upstream"
 
 
 class UpstreamReportTests(unittest.TestCase):
+    def test_supplemental_xdp_coverage(self):
+        manifest = json.loads((CAPTURES.parent / "xdp-coverage-v1.json").read_bytes())
+        self.assertEqual(manifest["profile"], "shirudo-status-summary-v1")
+        self.assertEqual(
+            [case["name"] for case in manifest["cases"]],
+            ["target-xdp-degraded", "target-xdp-recovered"],
+        )
+        reports = []
+        for case in manifest["cases"]:
+            with self.subTest(case=case["name"]):
+                payload = (CAPTURES.parent / case["file"]).read_bytes()
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), case["sha256"])
+                report = parse_status_report(payload)
+                self.assertEqual(asdict(report.summary), case["want"])
+                self.assertEqual(parse_status(payload), report.summary)
+                self.assertEqual(parse_status_bounded(payload), report.summary)
+                self.assertTrue(report.lsm_attached)
+                self.assertTrue(report.tpm.chain_matches_eventlog)
+                self.assertEqual(report.tpm.eventlog.entries, 4)
+                patch, = report.upatches_loaded
+                self.assertEqual(patch.name, "shirudo-test-xdp-virtual")
+                self.assertEqual(patch.status, "success")
+                self.assertIsNone(patch.missed_runs)
+                self.assertIs(report.system, MISSING)
+                self.assertIs(report.tpm.eventlog.events, MISSING)
+                reports.append(report)
+
+        degraded, recovered = reports
+        self.assertEqual((degraded.summary.status, recovered.summary.status), ("degraded", "ok"))
+        before, after = (next(c for c in r.conditions if c.type == "XdpCovered") for r in reports)
+        self.assertEqual((before.status, after.status), ("WARN", "OK"))
+        self.assertIn("sdkbridge", before.detail)
+        self.assertIn("no native XDP", before.detail)
+        self.assertEqual(degraded.upatches_loaded[0].payload_sha256, recovered.upatches_loaded[0].payload_sha256)
+        self.assertEqual(degraded.tpm.chain, recovered.tpm.chain)
+
     def test_uninitialized_host(self):
         payload = (CAPTURES / "uninitialized.json").read_bytes()
         report = parse_status_report(payload)
